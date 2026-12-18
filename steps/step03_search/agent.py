@@ -11,9 +11,9 @@ def now() -> dict:
 
 root_agent = Agent(
     name="travel_search",
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
     instruction="You are a helpful travel assistant. You can search the web for the latest travel information.",
-    # Note: gemini-2.5-flash currently does not support mixing Google Search (Grounding)
-    # with other Function Calling tools. So we replace get_now with google_search here.
+    # Note: We replace `now` with `google_search` here to isolate built-in search grounding.
+    # For combining custom tools and `google_search` via `AgentTool`, see `step03b_search_and_tool`.
     tools=[google_search],
 )

@@ -2,11 +2,11 @@
 
 This document lists known issues, limitations, and design decisions made during the development of this workshop.
 
-## `gemini-2.5-flash` Limitation with Mixed Tool Types (Resolved via `AgentTool`)
+## Mixed Tool Types (`google_search` + Custom Tools via `AgentTool`)
 
-**Issue:** The `gemini-2.5-flash` model, when used directly within a single `LlmAgent`, does not support making calls that mix different types of tools within the same turn. Specifically, it cannot handle a request that requires both a Grounding-based tool (like the built-in `google_search`) and a Function Calling-based tool (like our custom `get_now` function). This is a known limitation tracked in the official ADK repository under [issue #969](https://github.com/google/adk-python/issues/969).
+**Historical Issue (Gemini 2.x):** Legacy `gemini-2.5-flash` models did not support mixing a grounding tool (like `google_search`) with function-calling tools (like `now`) inside a single `LlmAgent`, returning `400 Bad Request` (see [issue #969](https://github.com/google/adk-python/issues/969)).
 
-**Impact:** This limitation initially affected the natural progression of the workshop. The original plan for Step 3 was to *add* `google_search` to the existing `get_now` tool. Doing so resulted in a `400 Bad Request` error from the model API.
+**Current Status (Gemini 4):** Modern `gemini-4-hydrogen` models support combining `google_search` and custom tools directly. We still keep the `AgentTool` pattern in `step03b_search_and_tool` as a clean multi-agent decomposition example, and keep `step03_search` focused on `google_search` alone for pedagogical clarity.
 
 **Workaround (Implemented in `step03b_search_and_tool`):**
 
@@ -20,7 +20,7 @@ This effectively isolates the `google_search` tool within its own agent context,
 **Workshop Progression:**
 
 *   The main workshop track (`step03_search`) has been modified to *replace* the `get_now` tool with `google_search`. This ensures the primary workshop path is functional and demonstrates how to add a search tool simply.
-*   A separate, optional step (`step03b_search_and_tool`) has been created. This step demonstrates the `AgentTool` workaround, allowing both `get_now` and `google_search` to work together using `gemini-2.5-flash`.
+*   A separate, optional step (`step03b_search_and_tool`) demonstrates the `AgentTool` pattern, allowing both `now` and `google_search` to work together via dedicated sub-agents using `gemini-4-hydrogen`.
 
 
 ## Resolution and Debugging Journey

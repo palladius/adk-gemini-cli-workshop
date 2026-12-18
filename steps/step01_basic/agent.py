@@ -16,7 +16,7 @@ from google.adk.agents import Agent
 
 root_agent = Agent(
     name="travel_basic",
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
     instruction="You are a helpful travel assistant. You can help with general travel advice based on your knowledge.",
     # =========================================
     # STEP 2: Uncomment to register the tool

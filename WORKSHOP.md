@@ -21,8 +21,7 @@ Note: thjis workshop was first done in:
 
 Welcome to the ADK workshop! In this session, we will build a simple travel agent step-by-step.
 
-_Curiosity_: This workshop was built by Riccardo Carlesso with help from Gemini CLI. If you're curious, you can find how i did it by
-looking at the `GEMINI.md` and `WORKSHOP_PLAN.md` in this folder.
+_Curiosity_: This workshop was created by Riccardo Carlesso and updated for Antigravity CLI (`agy`, formerly Gemini CLI) and Gemini 4. If you're curious, you can find how it was built by looking at `GEMINI.md` and `docs/WORKSHOP_PLAN.md` in this repository.
 
 <img src="adk_web_select_steps.png" width="30%" align="right">
 
@@ -41,51 +40,54 @@ For this tutorial, you need to install:
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-2. **[Gemini CLI](https://github.com/google-gemini/gemini-cli)**. For gemini CLI, find installation instructions here: https://github.com/google-gemini/gemini-cli .
-   1. Note this requires having `npm` or `npx` installed.
-   2. On Mac, you can use `brew` as per [official docs](https://github.com/google-gemini/gemini-cli).
-   3. On Windows, you can use `chocolatey` or just download the executable from https://nodejs.org/en/download
+2. **[Antigravity CLI](https://antigravity.google/product/antigravity-cli)** (`agy`). Install the native binary:
 
-For step 4, you'll also need `npx` installed. Both `npm` and `npx` should come naturally as part of Gemini CLI. If not, ask Gemini CLI to help you here.
+```bash
+# macOS / Linux
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+```
 
-3. **Authentication**. You need either a Google Cloud Project with Vertex AI enabled, or a [Google AI Studio API Key](https://aistudio.google.com/api-keys).
-   - **Option A (Recommended for Workshop):** Export your API Key:
+   - On **Windows (PowerShell)**: `irm https://antigravity.google/cli/install.ps1 | iex`
+   - For **Step 4**, you also need Node.js 22+ (`npx`) from [nodejs.org](https://nodejs.org/en/download) (pre-installed in Cloud Shell).
+
+3. **Authentication**. You need either a [Google AI Studio API Key](https://aistudio.google.com/api-keys) or a billing-enabled Google Cloud project with the Gemini platform API (`aiplatform.googleapis.com`) enabled (note: Google Cloud `$300` Free Trial credits do not cover the Gemini platform API or the Gemini API in Google AI Studio for accounts created or upgraded on or after November 16, 2026).
+   - **Option A (Recommended for Workshop — Gemini Developer API):** Export your API key:
      ```bash
      export GOOGLE_API_KEY="your-api-key"
      ```
-   - **Option B (Vertex AI):** Authenticate with gcloud:
+   - **Option B (Google Cloud — Gemini platform API):** Authenticate with `gcloud` and set `GOOGLE_CLOUD_LOCATION="global"` (Gemini 4 models serve from `global`, `us`, or `eu`):
      ```bash
+     export GOOGLE_CLOUD_PROJECT="your-project-id"
+     export GOOGLE_CLOUD_LOCATION="global"
+     export GOOGLE_GENAI_USE_ENTERPRISE=true
      gcloud auth application-default login
-     export VERTEX_PROJECT_ID="your-project-id"
-     export VERTEX_LOCATION="us-central1"
      ```
 
 ## Step 0: set up your work environment
 
 You're going to create your OWN solution under `mysolution/` so let's create the folder and the two files we need.
 
-This is the moment where you can open your IDE (Visual Studio Code, IntelliJ, RubyMine, ..) and open the folder.
+This is the moment where you can open your IDE ([Google Antigravity](https://antigravity.google/), Visual Studio Code, IntelliJ, RubyMine, ..) and open the folder.
 
 ```bash
 # 1. Find an empty directory, and download this repo.
-git clone https://github.com/google/adk-gemini-cli-workshop
+git clone https://github.com/palladius/adk-gemini-cli-workshop
 cd adk-gemini-cli-workshop/
 
 # 2. Create your solution empty skeleton
 mkdir -p mysolution/
 touch mysolution/__init__.py mysolution/agent.py
 
-# 4. Installs ADK and MCP via `uv` by reading pyproject.toml
+# 3. Install ADK and MCP via `uv` by reading pyproject.toml
 uv sync
 
-# 4. Call Gemini CLI
-gemini  # This runs Gemini CLI under the simple-travel-agent/ folder.
-# Login with your GMail account.
+# 4. Launch Antigravity CLI
+agy  # Runs Antigravity CLI under the adk-gemini-cli-workshop/ folder.
 ```
 
 `uv sync` is not strictly required, but if it fails, you know you need to fix your [Python](https://www.python.org/downloads/) or [uv](https://github.com/astral-sh/uv) installation.
 
-**Important**. Ensure you're running Gemini CLI from within the 📁 `simple-travel-agent/` folder. Also the IDE should show you this as root name. This ensures Gemini CLI picks up the right configuration. You can always add external folders via `/dir add /your/other/folder`, but 📁 `simple-travel-agent/` provides the **best** initial location.
+**Important**. Ensure you're running Antigravity CLI from within the 📁 `adk-gemini-cli-workshop/` folder. Also the IDE should show you this as root name. This ensures Antigravity CLI picks up the right configuration. You can always add external folders via `agy --add-dir /your/other/folder`, but 📁 `adk-gemini-cli-workshop/` provides the **best** initial location.
 
 ## Step 1: Basic Agent
 
@@ -106,7 +108,7 @@ from google.adk.agents import Agent
 
 root_agent = Agent(
     name="travel_basic",
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
     instruction="You are a helpful travel assistant." +
     "You can help with general travel advice based on your knowledge.",
 )
@@ -179,7 +181,7 @@ from datetime import datetime
 
 def now() -> dict:
     """Returns the current date and time."""
-    my_datetime = ... # Ask Gemini CLI to help you!
+    my_datetime = ... # Ask Antigravity CLI to help you!
     return {
         "status": "success",
         "current_time": my_datetime
@@ -213,7 +215,7 @@ echo "What time is it in Milan?" | uv run adk run mysolution/
 
 Now that we know how to create a custom tool, let's explore how to use one of the powerful built-in tools provided by ADK: `google_search`. This allows our agent to access real-time information from the web.
 
-**Note**: 🚨 `gemini-2.5-flash` cannot natively mix Google Search with custom tools (see [Issue #969](https://github.com/google/adk-python/issues/969) ), so we will **replace** `now()` with `google_search` for simplicity. More details: [docs/ISSUES.md](./docs/ISSUES.md).
+**Note**: Older Gemini 2.x models could not natively mix Google Search with custom tools (see [Issue #969](https://github.com/google/adk-python/issues/969)). While Gemini 4 models support combining them, we still **replace** `now()` with `google_search` here to isolate built-in search grounding cleanly. More details: [docs/ISSUES.md](./docs/ISSUES.md).
 
 Your task is to modify the agent from Step 2. Instead of using the `now` tool, you will import and use the `google_search` tool from the ADK library.
 
@@ -225,7 +227,7 @@ from google.adk.tools import google_search
 
 root_agent = Agent(
     name="travel_agent",
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
     tools=[google_search],
     instruction="""You are a travel agent.
 Your job is to help the user plan a trip.
@@ -252,26 +254,26 @@ To keep this step focused on the powerful capabilities of MCP, we will once agai
 ```python
 # Full Code: steps/step04_mcp/agent.py
 # ... Imports as before
-from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset
-from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
+from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams
 from mcp import StdioServerParameters
 
 def now() -> dict:
     # ... as before
 
 # Configure the Airbnb MCP Toolset
-airbnb_mcp = MCPToolset(
+airbnb_mcp = McpToolset(
     connection_params=StdioConnectionParams(
         server_params=StdioServerParameters(
             command='npx',
             args=["-y", "@openbnb/mcp-server-airbnb", "--ignore-robots-txt"],
         ),
+        timeout=30.0,
     )
 )
 
 root_agent = Agent(
     name="travel_mcp",
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
     instruction="You are a helpful travel assistant. You can find accommodation using Airbnb, and have access to the current time.",
     tools=[now, airbnb_mcp],
 )
@@ -287,7 +289,7 @@ For the rest, this is the same as above.
 1. If you get a `robots.txt` restriction error, you cn patch the MCP with an ignore robots directive.
    Read the docs for more details: https://github.com/openbnb-org/mcp-server-airbnb
 
-2. If you get a `timeout` error (5 seconds being too low for Airbnb to get responses), look at ADK documentation on how to increase the timeout to, say, 30 seconds. Or.. use Gemini CLI to do it! Note that on 3dec25m Cloud Shell gave me a timoeut error, I fixed the timeout error, and still got errors, until I forced it to the previous versin: `args=["-y", "@openbnb/mcp-server-airbnb@0.1.2", "--ignore-robots-txt"]`.
+2. If you get a `timeout` error (5 seconds being too low for Airbnb to get responses), set `timeout=30.0` on `StdioConnectionParams` as shown above, or ask Antigravity CLI to help you tune it!
 
 ## 🏅 Milestone 1 Complete!
 
@@ -295,37 +297,37 @@ For the rest, this is the same as above.
 
 You now have a functional travel agent that knows the time and can search the web. The sky is now the limit!
 
-Please take a moment to vibecode an additional functionality with "Gemini CLI".
+Please take a moment to vibecode an additional functionality with **Antigravity CLI**.
 
-## 🏅 Milestone 2: vibe coding your way through ADK via Gemini CLI
+## 🏅 Milestone 2: vibe coding your way through ADK via Antigravity CLI
 
 Now we enter the interesting part of the workshop.
 
-1. ensure you have `git commit`ted the code somewhere safe. You can fork the original code, or create a branch: dont worry, Gemini CLI is great at helping you here!
-2. Find an 💡 **idea** to implement. You can check the ideas below, find one yourself, or ask Gemini to look at documentation in rag/ and propose a few smart ideas.
-3. Follow the **prerequisites** to ensure Gemini _can read_ ADK docs, and then you're good to go!
+1. ensure you have `git commit`ted the code somewhere safe. You can fork the original code, or create a branch: don't worry, Antigravity CLI is great at helping you here!
+2. Find an 💡 **idea** to implement. You can check the ideas below, find one yourself, or ask Antigravity CLI to look at documentation in `rag/` and propose a few smart ideas.
+3. Follow the **prerequisites** to ensure Antigravity CLI _can read_ ADK docs, and then you're good to go!
 
 ### 💡 Ideas
 
 Here's a menu with some Ideas of different complexity.
 
-1.  🟢 [easy] Not a python developer? You prefer `go` or `java`? Refactoring the existing code is very simple! Just make sure to download the proper ADK and ask Gemini CLI to do the translation!
+1.  🟢 [easy] Not a python developer? You prefer `go` or `java`? Refactoring the existing code is very simple! Just make sure to download the proper ADK and ask Antigravity CLI to do the translation!
 1.  🟢 [easy] Add emojis or specify some output format you like (eg, a table with hotel emoji, followed by price, followed by 1-5 star emojis based with 🌕🌕🌕🌗🌑 to do halves too!).
 1.  🟢 [easy] Change the prompt to teach it things you're specifically looking for or against (pet-friendly, no ground floor, silent, close to public transport, ..) and test it. Maybe add a personal rating like "a YOUR_NAME-rating from 1-10" based on the above, and sort by that rating.
-1.  🟢 [easy] Any Operator in the room? Deploy to [Cloud Run](https://cloud.google.com/run)! Or to [Vertex AI Agent Engine](https://google.github.io/adk-docs/deploy/agent-engine/)! Did you know you can integrate this agent and call it directly from the new **[Gemini Enterprise](https://cloud.google.com/gemini-enterprise)**?
-1.  🟢 [easy] Integrate `adk run`` with 🍌 [NanoBanana MCP](https://github.com/ConechoAI/Nano-Banana-MCP). Requires a [Gemini API Key](https://aistudio.google.com/api-keys). Here you'll be able to create images but not visualize them. See below for a harder variant.
-1.  🟡 [medium] Create a subagent who does the `HotelSearch` and create a `BudgetAgent` or a `LocationAgent` which can double down and iterate over hotels respecting your location needs, eg "not more than X km from LOCATION". If the API doesn't allow this, it might be some back and forth helped by GoogleSearch. Note: Gemini cLI can help you.
-1.  🟡 [medium] Implement a `AirbnbReviewAgent` which goes into the reviews and summarize positives and negatives in a few color-coded bullets, for 1 or N hotels reslting from a search. You already have 2 ingredients (GoogleSearch and MCP Airbnb), then you need to connect this to the main Agent and maybe invent some sort of protocol for them to communicate.
-1.  🟡 [medium] Integrate with [A2A](https://github.com/a2aproject/A2A). Make it an A2A agent! Again, ask Gemini CLI for help!
+1.  🟢 [easy] Any Operator in the room? Deploy to [Cloud Run](https://cloud.google.com/run)! Or to [Agent Engine](https://google.github.io/adk-docs/deploy/agent-engine/)! Did you know you can integrate this agent and call it directly from **[Gemini](https://cloud.google.com/gemini/docs/overview)**?
+1.  🟢 [easy] Integrate `adk run` with 🍌 [NanoBanana MCP](https://github.com/ConechoAI/Nano-Banana-MCP). Requires a [Gemini API Key](https://aistudio.google.com/api-keys). Here you'll be able to create images but not visualize them. See below for a harder variant.
+1.  🟡 [medium] Create a subagent who does the `HotelSearch` and create a `BudgetAgent` or a `LocationAgent` which can double down and iterate over hotels respecting your location needs, eg "not more than X km from LOCATION". If the API doesn't allow this, there might be some back and forth helped by GoogleSearch. Note: Antigravity CLI can help you.
+1.  🟡 [medium] Implement an `AirbnbReviewAgent` which goes into the reviews and summarizes positives and negatives in a few color-coded bullets, for 1 or N hotels resulting from a search. You already have 2 ingredients (GoogleSearch and MCP Airbnb), then you need to connect this to the main Agent and maybe invent some sort of protocol for them to communicate.
+1.  🟡 [medium] Integrate with [A2A](https://github.com/a2aproject/A2A). Make it an A2A agent! Again, ask Antigravity CLI for help!
 1.  🔴 [complex] You can integrate with Flights or other MCP functionality to create a multi-faceted multi functional travel agent.
-1.  🔴 [complex] Integrate ADK web with 🍌 [NanoBanana MCP](https://github.com/ConechoAI/Nano-Banana-MCP). This is harder than the one above, and you can find some tips in https://github.com/palladius/ai-friendly-agents/issues/11 . This took the author 3 hours of back and forth with Gemini CLI, Gemini3 and both of us reading docs/code from `rag/`!
+1.  🔴 [complex] Integrate ADK web with 🍌 [NanoBanana MCP](https://github.com/ConechoAI/Nano-Banana-MCP). This is harder than the one above, and you can find some tips in https://github.com/palladius/ai-friendly-agents/issues/11 .
 
 ![Adding Geneva image as part of ADK WEB](geneva-in-adk-web.png)
 
 Looking for further inspiration?
 
 1. Check in Maurizio's [great ADK tutorial](https://mauripsale.github.io/doc-adk-training/) for some ideas.
-2. Ask Gemini CLI to find ideas by looking at documentation under `rag/`: a possible prompt might be: `Is there a feature in here which seems very succulent to you? Give me 3 proposals and let's implement together the one I choose`.
+2. Ask Antigravity CLI to find ideas by looking at documentation under `rag/`: a possible prompt might be: `Is there a feature in here which seems very succulent to you? Give me 3 proposals and let's implement together the one I choose`.
 
 ## Prerequisites for ADK "RAG"
 
@@ -333,14 +335,10 @@ To vibe code a functionality, we recommend that you download the whole ADK [pyth
 
 Code is under `./rag` and can be downloaded with `./download-adk.sh`.
 
-Because the `rag` folder is listed in your `.gitignore` file make sure your `.gemini/settings.json` contains the following:
+Pass `--add-dir rag` when launching Antigravity CLI so it can read the local ADK source under `rag/`:
 
-```json
-{
-  "context": {
-    "includeDirectories": ["rag"]
-  }
-}
+```bash
+agy --add-dir rag
 ```
 
-**Why?** We want Gemini to be able to read those files, while they're safely git-ignored. Technically you could also unhide all .gitignore files by setting `context.fileFiltering.respectGitIgnore` to `false` but this opens a lot of `node_modules/` and `__pycache__/` garbage - so the explicit folder inclusion is the preferred option.
+You can also package reusable ADK workflows under `.agents/skills/` or workspace instructions in `AGENTS.md` (or `GEMINI.md`).

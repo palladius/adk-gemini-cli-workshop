@@ -1,8 +1,6 @@
 import datetime
 from google.adk.agents import Agent
-# from google.adk.tools import google_search # Cannot be mixed with Function Tools in gemini-2.5-flash
-from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset
-from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
+from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams
 from mcp import StdioServerParameters
 
 def now() -> dict:
@@ -13,18 +11,19 @@ def now() -> dict:
     }
 
 # Configure the Airbnb MCP Toolset
-airbnb_mcp = MCPToolset(
+airbnb_mcp = McpToolset(
     connection_params=StdioConnectionParams(
         server_params=StdioServerParameters(
-            command='npx',
-            args=["-y", "@openbnb/mcp-server-airbnb"],
+            command="npx",
+            args=["-y", "@openbnb/mcp-server-airbnb", "--ignore-robots-txt"],
         ),
+        timeout=30.0,
     )
 )
 
 root_agent = Agent(
     name="travel_mcp",
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
     instruction="You are a helpful travel assistant. You can find accommodation using Airbnb, and have access to the current time.",
     tools=[now, airbnb_mcp],
 )

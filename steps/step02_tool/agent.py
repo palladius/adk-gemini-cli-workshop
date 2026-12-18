@@ -16,7 +16,7 @@ def now() -> dict:
 
 root_agent = Agent(
     name="travel_tool",
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
     instruction="You are a helpful travel assistant. You have access to the current time.",
     tools=[
         now,
