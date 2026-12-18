@@ -13,17 +13,14 @@ By following the [Official Codelab](https://codelabs.developers.google.com/codel
 3.  **Step 3: Use a Built-in Tool:** Learn how to use powerful, pre-built tools by **replacing** your custom tool with `google_search`.
 4.  **Step 4: Integrate with MCP:** **Replace** the search tool with an MCP (Model Context Protocol) tool, showing how to connect to external services and use multiple compatible tools together.
 
-This "add -> replace -> replace" approach is designed to isolate and teach each core concept effectively. For advanced users, the workshop also includes an optional step (`step03b`) that demonstrates how to make `google_search` and custom tools work together (see [issue 969](https://github.com/google/adk-python/issues/969) for the limitation).
+This "add -> replace -> replace" approach is designed to isolate and teach each core concept effectively. For advanced users, the workshop also includes an optional step (`step03b`) that demonstrates composing `google_search` and custom tools with `AgentTool` (originally introduced for legacy Gemini 2.x models; see [issue 969](https://github.com/google/adk-python/issues/969)).
 
 ## Getting Started
 
 Make sure you have `uv` installed for dependency management.
 
 ```bash
-# Initialize uv
-uv init
-
-# Install dependencies
+# Install dependencies from pyproject.toml
 uv sync
 ```
 

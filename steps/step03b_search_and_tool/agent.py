@@ -14,7 +14,7 @@ def now() -> dict:
 # Create a simple agent whose only job is to search.
 search_agent = Agent(
     name="SearchAgent",
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
     tools=[google_search],
 )
 
@@ -27,7 +27,7 @@ time_tool = FunctionTool(func=now)
 # The root agent can now use both the AgentTool and the FunctionTool.
 root_agent = Agent(
     name="RootAgent",
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
     tools=[
         search_tool,
         time_tool,
